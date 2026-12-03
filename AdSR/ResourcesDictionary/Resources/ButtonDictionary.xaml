@@ -1,13 +1,125 @@
 ﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    
-    
-    
-    
-    
-    
-    
- <Style TargetType="Button" x:Key="ButtonStyle">
+
+
+
+
+
+
+
+    <Geometry x:Key="IconaBackup">M7,3 H15.5 Q16.3,3 16.9,3.6 L20.4,7.1 Q21,7.7 21,8.5 V17 A4,4 0 0 1 17,21 H7 A4,4 0 0 1 3,17 V7 A4,4 0 0 1 7,3 Z M8,3.5 V6.5 A1.5,1.5 0 0 0 9.5,8 H14 A1.5,1.5 0 0 0 15.5,6.5 V3.5 M12,11 V17.5 M9.2,14.8 L12,17.6 L14.8,14.8</Geometry>
+
+    <Style x:Key="BackupButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="#FF5A5A"/>
+        <Setter Property="Background">
+            <Setter.Value>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#1A2F4E" Offset="0"/>
+                    <GradientStop Color="#0F2044" Offset="1"/>
+                </LinearGradientBrush>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="BorderBrush" Value="#C9A84C"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="22,8"/>
+        <Setter Property="Height" Value="42"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="bordo"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="1.5"
+                        CornerRadius="21"
+                        Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="12" ShadowDepth="3" Opacity="0.3" Direction="270"/>
+                        </Border.Effect>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Path x:Name="icona"
+                              Data="{StaticResource IconaBackup}"
+                              Stroke="#C9A84C"
+                              StrokeThickness="1.8"
+                              StrokeLineJoin="Round"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Width="20" Height="20" Stretch="Uniform"
+                              Margin="0,0,8,0"
+                              RenderTransformOrigin="0.5,0.5">
+                                <Path.RenderTransform>
+                                    <TranslateTransform x:Name="spostaIcona"/>
+                                </Path.RenderTransform>
+                            </Path>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="bordo" Property="Background">
+                                <Setter.Value>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                        <GradientStop Color="#2A4A6B" Offset="0"/>
+                                        <GradientStop Color="#1A2F4E" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter TargetName="bordo" Property="BorderBrush" Value="#DCC27A"/>
+                            <Setter Property="Foreground" Value="#FF7B7B"/>
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="spostaIcona"
+                                                     Storyboard.TargetProperty="Y"
+                                                     To="2" Duration="0:0:0.15"
+                                                     AutoReverse="True" RepeatBehavior="Forever"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="spostaIcona"
+                                                     Storyboard.TargetProperty="Y"
+                                                     To="0" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="bordo" Property="Background" Value="#060F1A"/>
+                            <Setter TargetName="bordo" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="1"/>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="bordo" Property="Background" Value="#3A4558"/>
+                            <Setter TargetName="bordo" Property="BorderBrush" Value="#6B7385"/>
+                            <Setter TargetName="icona" Property="Stroke" Value="#8A93A3"/>
+                            <Setter Property="Foreground" Value="#A0A7B4"/>
+                            <Setter Property="Cursor" Value="Arrow"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+
+        <!-- Testo di default; cambia mentre il backup è in corso -->
+        <Setter Property="Content" Value="BACKUP"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding BackupInCorso}" Value="True">
+                <Setter Property="Content" Value="Backup in corso..."/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+
+
+
+    <Style TargetType="Button" x:Key="ButtonStyle">
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="Height" Value="45"/>
         <Setter Property="FontSize" Value="12"/>

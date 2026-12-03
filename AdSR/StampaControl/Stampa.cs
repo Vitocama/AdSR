@@ -49,9 +49,11 @@ namespace AdSR.StampaControl
         private const string Telefoni = "Telefono 46653 - 46648 - 46654";
         private const string Citta = "Cap 96011 Augusta";
         private const string TitoloTrasm = "TRASMISSIONE BOLLA DI CARICO";
-        private const string Destinatario = "AL MARINARSEN Augusta - Economo";
-        private const string SettoreFirma = "2° SETTORE ASS. AMM.VO";
+       
+        private const string SettoreFirma = "SALA RICEZIONE ASS. AMM.VO";
+        private const string MaterialeConsegnato = "MATERIALE CONSEGNATO A";
 
+       
         private static string Oggi => DateTime.Today.ToString("dd/MM/yyyy");
 
 
@@ -61,6 +63,7 @@ namespace AdSR.StampaControl
         private void CreaCollaudo(FlowDocument doc, Protocolli p, DatiStampa dati)
         {
             Riga(doc, Col_Ditta, "Ditta: ", p.Ditta);
+            Riga(doc, Col_Marsau, "Magazzino: ", p.Magazzino);
             Riga(doc, Col_Marsau, "MARSAU ", p.Marsau, " del ", p.MarsauData);
             RigaACapo(doc, Col_Argomento, "Argomento:", p.Argomento);
 
@@ -90,29 +93,27 @@ namespace AdSR.StampaControl
             Intestazione(doc);
 
             Titolo(doc, Tra_Titolo, TitoloTrasm);
-            Riga(doc, TestoNormale, Destinatario);
 
             // Ditta grande e indirizzo sotto (indirizzo inserito dall'utente)
             RigaACapo(doc, Tra_Ditta, Valore(p.Ditta), Valore(dati?.Indirizzo));
+            Riga(doc, Tra_Marsau, "MAGAZZINO: ", p.Magazzino);
 
-            Riga(doc, Tra_Marsau, "Marsau: ", p.Marsau, "     Data Marsau: ", p.MarsauData);
-            Riga(doc, Tra_DatiGrandi, "Capitolo: ", p.Capitolo, "     gg: ", dati?.Giorni);
-            Riga(doc, Tra_DatiGrandi, "Introduzione: ", p.DataIntroduzione, "     RIC: ", p.Ric);
-            Riga(doc, Tra_DatiGrandi, "Fornitura: ", p.Forniture, "     BDC: ", p.Bdc, "   del ", p.DataBdc);
+            Riga(doc, Tra_Marsau, "MARSAU: ", p.Marsau, "     Data Marsau: ", p.MarsauData);
+            Riga(doc, Tra_DatiGrandi, "CAPITOLO: ", p.Capitolo, "     gg: ", dati?.Giorni);
+            Riga(doc, Tra_DatiGrandi, "INTRODUZIONE: ", p.DataIntroduzione, "     RIC: ", p.Ric);
+            Riga(doc, Tra_DatiGrandi, "FORNITURA: ", p.Forniture, "     BDC: ", p.Bdc, "   del ", p.DataBdc);
 
-            Riga(doc, TestoNormale, "Argomento: ", p.Argomento);
+            Riga(doc, TestoNormale, "ARGOMENTO: ", p.Argomento);
 
-            Riga(doc, TestoNormale, "DDT 1: ", p.Ddt, "   del ", p.DataDdt, "   pervenuto il ", p.Pervenuto);
-            Riga(doc, TestoNormale, "DDT 2: ", p.Ddt2, "   del ", p.DataDdt2, "   pervenuto il ", p.Pervenuto2);
-            Riga(doc, TestoNormale, "DDT 3: ", p.Ddt3, "   del ", p.DataDdt3, "   pervenuto il ", p.Pervenuto3);
-
-            Riga(doc, TestoNormale, "Fattura: ", p.Fattura, "   del ", p.DataFattura, "     CRE: ", p.Cre, "   del ", p.DataCre);
-            Riga(doc, TestoNormale, "Note: ", p.Note);
+            Riga(doc, TestoNormale, "FATTURA: ", p.Fattura, "   del ", p.DataFattura, "     CRE: ", p.Cre, "   del ", p.DataCre);
+            Riga(doc, TestoNormale, "NOTE: ", p.Note);
 
             // Firma al centro (nome inserito dall'utente)
             Spazio(doc, 30);
             Titolo(doc, Tra_Firma, SettoreFirma);
             Titolo(doc, Tra_Firma, Linea(dati?.NomeFirmatario), grassetto: false);
+            Titolo(doc, Tra_Firma, MaterialeConsegnato);
+            Titolo(doc, Tra_Firma, Linea(dati?.Consegnatario), grassetto: false);
         }
 
         /// <summary>Intestazione: a sinistra Ente/Ufficio/Telefoni, a destra Città e data.</summary>
@@ -208,7 +209,7 @@ namespace AdSR.StampaControl
 
         private static string Valore(string v) => string.IsNullOrWhiteSpace(v) ? "" : v;
 
-        private static string Linea(string v) => string.IsNullOrWhiteSpace(v) ? "__________" : v;
+        private static string Linea(string v) => string.IsNullOrWhiteSpace(v) ? " ______________________________" : v;
 
 
         // ══════════════════════════════════════════════════════════

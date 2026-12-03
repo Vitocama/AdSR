@@ -86,7 +86,7 @@
                               
                                VerticalAlignment="Center"
                                Margin="0,0,18,0"/>
-                    
+
                 </StackPanel>
             </Grid>
         </Border>
@@ -135,16 +135,17 @@
                 <ToggleButton x:Name="BtnElenco"
                               Content="☰ Elenco"
                               IsChecked="True"
-                              Style="{StaticResource ToggleElencoStyle}"/>
-                
+                              Style="{StaticResource ToggleElencoStyle}"  />
+                <Button Content="BACKUP" Style="{StaticResource BackupButtonStyle}" Width="142" Height="35" Margin="50,0,10,0" Command="{Binding BackupCommand}"></Button>
+
                 <!-- DESTRA: numero record + HOME -->
-<StackPanel Orientation="Horizontal"
+                <StackPanel Orientation="Horizontal"
             VerticalAlignment="Center"
             HorizontalAlignment="Right"
             Margin="0,0,20,0">
-   
 
-</StackPanel>
+
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -212,7 +213,7 @@
                     </Style>
                 </StackPanel.Style>
 
-              
+
                 <TextBlock Text="Seleziona un record dall'elenco per vedere i dettagli&#x0A;oppure premi «+ Aggiungi Marsau»"
                            Foreground="{StaticResource GoldLight}"
                            Opacity="0.6"
@@ -345,7 +346,7 @@
                     <!-- ══════════ RICHIESTA E IMPORTI ══════════ -->
                     <TextBlock Text="▸ RICHIESTA E IMPORTI" Style="{StaticResource DettaglioSezioneStyle}"/>
 
-                    <!-- Riga: Richiesta, Lotto, Capitolo -->
+                    <!-- Riga: Richiesta, Lotto, RIC -->
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*"/>
@@ -370,18 +371,48 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="4">
-                            <TextBlock Text="Capitolo:" Style="{StaticResource FormLabelStyle}"/>
-                            <TextBox Text="{Binding MarsauSelezionato.Capitolo, Mode=OneWay}"
+                            <TextBlock Text="RIC:" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=OneWay}"
                                      Style="{StaticResource FormTextBoxStyle}"
                                      IsReadOnly="True"/>
                         </StackPanel>
                     </Grid>
 
-                    <!-- Riga: Importo, Giorni, RIC -->
+                    <!-- Riga: Capitolo, Magazzino, IVA -->
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Capitolo:" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding MarsauSelezionato.Capitolo, Mode=OneWay}"
+                                     Style="{StaticResource FormTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Magazzino:" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding MarsauSelezionato.Magazzino, Mode=OneWay}"
+                                     Style="{StaticResource FormTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="IVA:" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding MarsauSelezionato.Iva, Mode=OneWay}"
+                                     Style="{StaticResource FormTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Riga: Importo, Giorni -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
@@ -400,18 +431,13 @@
                                      Style="{StaticResource FormTextBoxStyle}"
                                      IsReadOnly="True"/>
                         </StackPanel>
-
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Text="RIC:" Style="{StaticResource FormLabelStyle}"/>
-                            <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=OneWay}"
-                                     Style="{StaticResource FormTextBoxStyle}"
-                                     IsReadOnly="True"/>
-                        </StackPanel>
                     </Grid>
 
-                    <!-- Riga: DEC, RUP, A.A, A.D -->
+                    <!-- Riga: DEC, RUP, PdC, A.A, A.D -->
                     <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="10"/>
                             <ColumnDefinition Width="*"/>
@@ -436,13 +462,20 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="4">
+                            <TextBlock Text="PdC:" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=OneWay}"
+                                     Style="{StaticResource FormTextBoxStyle}"
+                                     IsReadOnly="True"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="6">
                             <TextBlock Text="A.A:" Style="{StaticResource FormLabelStyle}"/>
                             <TextBox Text="{Binding MarsauSelezionato.AA, Mode=OneWay}"
                                      Style="{StaticResource FormTextBoxStyle}"
                                      IsReadOnly="True"/>
                         </StackPanel>
 
-                        <StackPanel Grid.Column="6">
+                        <StackPanel Grid.Column="8">
                             <TextBlock Text="A.D:" Style="{StaticResource FormLabelStyle}"/>
                             <TextBox Text="{Binding MarsauSelezionato.Ad, Mode=OneWay}"
                                      Style="{StaticResource FormTextBoxStyle}"
@@ -696,28 +729,13 @@
                     <!-- ══════════ ALTRO ══════════ -->
                     <TextBlock Text="▸ ALTRO" Style="{StaticResource DettaglioSezioneStyle}"/>
 
-                    <!-- Riga: PdC, PdG -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="10"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Text="PdC (Piano di Classificazione):" Style="{StaticResource FormLabelStyle}"/>
-                            <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=OneWay}"
-                                     Style="{StaticResource FormTextBoxStyle}"
-                                     IsReadOnly="True"/>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource FormLabelStyle}"/>
-                            <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=OneWay}"
-                                     Style="{StaticResource FormTextBoxStyle}"
-                                     IsReadOnly="True"/>
-                        </StackPanel>
-                    </Grid>
+                    <!-- Riga: PdG -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource FormLabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=OneWay}"
+                                 Style="{StaticResource FormTextBoxStyle}"
+                                 IsReadOnly="True"/>
+                    </StackPanel>
 
                     <!-- Cartella + Sfoglia -->
                     <StackPanel Margin="0,0,0,10">
@@ -920,49 +938,28 @@
                                    FontSize="13" FontWeight="Bold"
                                    Margin="0,16,0,12"/>
 
+                        <!-- Riga: Richiesta, Lotto, RIC -->
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="2*"/>
                                 <ColumnDefinition Width="15"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="Richiesta:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Richiesta, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
                             </StackPanel>
+
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="Lotto:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Lotto, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
                             </StackPanel>
-                        </Grid>
 
-                        <!-- CAPITOLO su riga dedicata -->
-                        <StackPanel Margin="0,0,0,12">
-                            <TextBlock Text="Capitolo:" Style="{StaticResource FormLabelStyle}"/>
-                            <TextBox Text="{Binding NuovoMarsau.Capitolo, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource FormTextBoxStyle}"/>
-                        </StackPanel>
-
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="15"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="15"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="Importo:" Style="{StaticResource FormLabelStyle}"/>
-                                <TextBox Text="{Binding NuovoMarsau.Importo, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="Giorni:" Style="{StaticResource FormLabelStyle}"/>
-                                <TextBox Text="{Binding NuovoMarsau.Giorni, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
-                            </StackPanel>
                             <StackPanel Grid.Column="4">
                                 <TextBlock Text="RIC:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Ric, UpdateSourceTrigger=PropertyChanged}"
@@ -970,7 +967,66 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- DEC, RUP, A.A, A.D -->
+                        <!-- Riga: Capitolo, Magazzino, IVA -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Capitolo:" Style="{StaticResource FormLabelStyle}"/>
+                                <TextBox Text="{Binding NuovoMarsau.Capitolo, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Magazzino:" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox SelectedValuePath="Content"
+                                          SelectedValue="{Binding NuovoMarsau.Magazzino, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Style="{StaticResource FormComboBoxStyle}">
+                                    <ComboBoxItem Content="AST1[71]"/>
+                                    <ComboBoxItem Content="AST1[72]"/>
+                                    <ComboBoxItem Content="AST1[71] ECONOMATO"/>
+                                </ComboBox>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="IVA:" Style="{StaticResource FormLabelStyle}"/>
+                                <ComboBox SelectedValuePath="Content"
+                                          SelectedValue="{Binding NuovoMarsau.Iva, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          Style="{StaticResource FormComboBoxStyle}">
+                                    <ComboBoxItem Content="IVA a carico"/>
+                                    <ComboBoxItem Content="Esente IVA"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Riga: Importo, Giorni -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Importo:" Style="{StaticResource FormLabelStyle}"/>
+                                <TextBox Text="{Binding NuovoMarsau.Importo, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Giorni:" Style="{StaticResource FormLabelStyle}"/>
+                                <TextBox Text="{Binding NuovoMarsau.Giorni, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Riga: DEC, RUP, PdC, A.A, A.D -->
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -980,23 +1036,35 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="15"/>
                                 <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="15"/>
+                                <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
+
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="DEC:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Dec, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
                             </StackPanel>
+
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="RUP:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Rup, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
                             </StackPanel>
+
                             <StackPanel Grid.Column="4">
+                                <TextBlock Text="PdC:" Style="{StaticResource FormLabelStyle}"/>
+                                <TextBox Text="{Binding NuovoMarsau.PdC, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource FormTextBoxStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="6">
                                 <TextBlock Text="A.A:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.AA, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="6">
+
+                            <StackPanel Grid.Column="8">
                                 <TextBlock Text="A.D:" Style="{StaticResource FormLabelStyle}"/>
                                 <TextBox Text="{Binding NuovoMarsau.Ad, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource FormTextBoxStyle}"/>
@@ -1223,23 +1291,12 @@
                                    FontSize="13" FontWeight="Bold"
                                    Margin="0,16,0,12"/>
 
-                        <Grid Margin="0,0,0,12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="15"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0">
-                                <TextBlock Text="PdC (Piano di Classificazione):" Style="{StaticResource FormLabelStyle}"/>
-                                <TextBox Text="{Binding NuovoMarsau.PdC, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource FormLabelStyle}"/>
-                                <TextBox Text="{Binding NuovoMarsau.PdG, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource FormTextBoxStyle}"/>
-                            </StackPanel>
-                        </Grid>
+                        <!-- Riga: PdG -->
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource FormLabelStyle}"/>
+                            <TextBox Text="{Binding NuovoMarsau.PdG, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource FormTextBoxStyle}"/>
+                        </StackPanel>
 
                         <!-- ══════════ CARTELLA DOCUMENTI ══════════ -->
                         <TextBlock Text="▸ CARTELLA DOCUMENTI"

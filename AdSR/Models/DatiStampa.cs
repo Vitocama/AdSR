@@ -18,5 +18,7 @@ namespace AdSR.Models
         public string Indirizzo { get; set; }
         public string Giorni { get; set; }
         public string NomeFirmatario { get; set; }
+        public string Consegnatario { get; set; }
+
     }
 }

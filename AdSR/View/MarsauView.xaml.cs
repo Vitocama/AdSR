@@ -10,5 +10,7 @@ namespace AdSR.MarsauControl
             InitializeComponent();
             DataContext = new MarsauViewModel(new ProtocolliService());
         }
+
+        
     }
 }

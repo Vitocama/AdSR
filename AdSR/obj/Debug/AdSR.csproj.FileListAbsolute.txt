@@ -103,3 +103,5 @@ C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\ResourcesDictionary\Resources\Da
 C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\ResourcesDictionary\Resources\RadioButton.baml
 C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\ResourcesDictionary\Resources\ScrollViewDictionary.baml
 C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\ResourcesDictionary\Resources\ScrollBarDictionary.baml
+C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\UserControl\CampoDettaglio.baml
+C:\Users\Hirad\source\repos\AdSR\AdSR\obj\Debug\UserControl\CampoDettaglio.g.cs

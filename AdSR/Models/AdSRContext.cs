@@ -90,6 +90,7 @@ namespace AdSR.Models
                 entity.Property(e => e.Atto).HasColumnName("ATTO");
                 entity.Property(e => e.Contratto).HasColumnName("CONTRATTO");
                 entity.Property(e => e.DataIntroduzione).HasColumnName("DATA_INTRODUZIONE");
+                entity.Property(e => e.Magazzino).HasColumnName("MAGAZZINO");
 
                 // ═══════════════════════════════════════════════════════
                 // ATTI DI RIFERIMENTO
@@ -162,6 +163,8 @@ namespace AdSR.Models
                 entity.Property(e => e.PdG).HasColumnName("PdG");
                 entity.Property(e => e.Cartella).HasColumnName("CARTELLA");
                 entity.Property(e => e.Note).HasColumnName("NOTE");
+                entity.Property(e => e.Magazzino).HasColumnName("MAGAZZINO");
+                entity.Property(e => e.Iva).HasColumnName("IVA");
             });
 
             OnModelCreatingPartial(modelBuilder);

@@ -1,6 +1,8 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Reflection;
 
 namespace AdSR.Models
 {
@@ -160,5 +162,48 @@ namespace AdSR.Models
 
         [Column("NOTE")]
         public string Note { get; set; }
+
+        [Column("MAGAZZINO")]
+        public string Magazzino { get; set; }
+
+        [Column("IVA")]
+        public string Iva { get; set; }
+
+        #region Copia
+
+        // Tutte le proprietà pubbliche leggibili e scrivibili del modello.
+        // Calcolate una sola volta: un campo aggiunto alla classe viene copiato
+        // automaticamente, senza dover aggiornare nessuna lista a mano.
+        private static readonly PropertyInfo[] _proprietaCopiabili =
+            typeof(Protocolli)
+                .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0)
+                .ToArray();
+
+        /// <summary>
+        /// Restituisce una copia indipendente (tutti i campi, chiave Marsau compresa).
+        /// Usata come copia di lavoro nelle finestre di modifica/inserimento.
+        /// </summary>
+        public Protocolli Clona()
+        {
+            var copia = new Protocolli();
+            copia.CopiaValoriDa(this);
+            return copia;
+        }
+
+        /// <summary>
+        /// Copia in questo oggetto tutti i valori di <paramref name="da"/>,
+        /// chiave Marsau compresa (in modifica la chiave può cambiare).
+        /// </summary>
+        public void CopiaValoriDa(Protocolli da)
+        {
+            if (da == null)
+                throw new ArgumentNullException(nameof(da));
+
+            foreach (var proprieta in _proprietaCopiabili)
+                proprieta.SetValue(this, proprieta.GetValue(da));
+        }
+
+        #endregion
     }
 }

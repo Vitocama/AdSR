@@ -37,9 +37,9 @@
 
 
 
-       
 
-      
+
+
     </Window.Resources>
 
     <Grid Background="{StaticResource NavyDark}">
@@ -139,7 +139,7 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="Contratto:" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="Contratto(A.D - T.D - I.M...):" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.Contratto, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource InputStyle}"/>
                     </StackPanel>
@@ -148,7 +148,7 @@
                 <!-- ══════════ RICHIESTA E IMPORTI ══════════ -->
                 <TextBlock Text="▸ RICHIESTA E IMPORTI" Style="{StaticResource SectionHeaderStyle}"/>
 
-                <!-- Riga: Richiesta, Lotto, Capitolo -->
+                <!-- Riga: Richiesta, Lotto, RICHIESTA (Ric) -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
@@ -171,17 +171,52 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="4">
-                        <TextBlock Text="Capitolo:" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.Capitolo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBlock Text="RICHIESTA:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource InputStyle}"/>
                     </StackPanel>
                 </Grid>
 
-                <!-- Riga: Importo, Giorni, RIC -->
+                <!-- Riga: Capitolo, Magazzino, IVA -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Capitolo:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox x:Name="txtCapitolo" Text="{Binding MarsauSelezionato.Capitolo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Magazzino:" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding MagazzinoOpzioni}"
+          SelectedItem="{Binding MarsauSelezionato.Magazzino, Mode=TwoWay}"
+          Style="{StaticResource FormComboBoxStyle}"
+          Height="{Binding ActualHeight, ElementName=txtCapitolo}"
+          FontSize="14"
+          VerticalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="IVA:" Style="{StaticResource LabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding IvaOpzioni}"
+          SelectedItem="{Binding MarsauSelezionato.Iva, Mode=TwoWay}"
+          Style="{StaticResource ComboBoxStyle}"
+          Height="{Binding ActualHeight, ElementName=txtCapitolo}"
+          FontSize="14"
+          VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Riga: Importo, Giorni -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
@@ -198,17 +233,13 @@
                         <TextBox Text="{Binding MarsauSelezionato.Giorni, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource InputStyle}"/>
                     </StackPanel>
-
-                    <StackPanel Grid.Column="4">
-                        <TextBlock Text="RIC:" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource InputStyle}"/>
-                    </StackPanel>
                 </Grid>
 
-                <!-- Riga: DEC, RUP, A.A, A.D -->
+                <!-- Riga: DEC, RUP, PdC, A.A, A.D -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
@@ -231,12 +262,18 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="4">
+                        <TextBlock Text="PdC:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
                         <TextBlock Text="A.A:" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.AA, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource InputStyle}"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="6">
+                    <StackPanel Grid.Column="8">
                         <TextBlock Text="A.D:" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.Ad, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Style="{StaticResource InputStyle}"/>
@@ -464,26 +501,12 @@
                 <!-- ══════════ ALTRO ══════════ -->
                 <TextBlock Text="▸ ALTRO" Style="{StaticResource SectionHeaderStyle}"/>
 
-                <!-- Riga: PdC, PdG -->
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="PdC (Piano di Classificazione):" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource InputStyle}"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource InputStyle}"/>
-                    </StackPanel>
-                </Grid>
+                <!-- Riga: PdG -->
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource InputStyle}"/>
+                </StackPanel>
                 <StackPanel Margin="0,0,0,10">
                     <TextBlock Text="Cartella:" Style="{StaticResource LabelStyle}"/>
                     <Grid>

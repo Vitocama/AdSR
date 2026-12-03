@@ -94,7 +94,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="Ditta:" Style="{StaticResource LabelStyle}"/>
+                        <TextBlock Text="Marsau - Ditta:" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.Ditta, Mode=OneWay}"
                                  Style="{StaticResource InputStyle}"
                                  IsReadOnly="True"/>
@@ -147,7 +147,7 @@
                 <!-- ══════════ RICHIESTA E IMPORTI ══════════ -->
                 <TextBlock Text="▸ RICHIESTA E IMPORTI" Style="{StaticResource SectionHeaderStyle}"/>
 
-                <!-- Riga: Richiesta, Lotto, Capitolo -->
+                <!-- Riga: Richiesta, Lotto, RIC -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*"/>
@@ -172,18 +172,48 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="4">
-                        <TextBlock Text="Capitolo:" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.Capitolo, Mode=OneWay}"
+                        <TextBlock Text="RIC:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=OneWay}"
                                  Style="{StaticResource InputStyle}"
                                  IsReadOnly="True"/>
                     </StackPanel>
                 </Grid>
 
-                <!-- Riga: Importo, Giorni, RIC -->
+                <!-- Riga: Capitolo, Magazzino, IVA -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Capitolo:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.Capitolo, Mode=OneWay}"
+                                 Style="{StaticResource InputStyle}"
+                                 IsReadOnly="True"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Magazzino:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.Magazzino, Mode=OneWay}"
+                                 Style="{StaticResource InputStyle}"
+                                 IsReadOnly="True"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="IVA:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.Iva, Mode=OneWay}"
+                                 Style="{StaticResource InputStyle}"
+                                 IsReadOnly="True"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Riga: Importo, Giorni -->
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
@@ -202,18 +232,13 @@
                                  Style="{StaticResource InputStyle}"
                                  IsReadOnly="True"/>
                     </StackPanel>
-
-                    <StackPanel Grid.Column="4">
-                        <TextBlock Text="RIC:" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.Ric, Mode=OneWay}"
-                                 Style="{StaticResource InputStyle}"
-                                 IsReadOnly="True"/>
-                    </StackPanel>
                 </Grid>
 
-                <!-- Riga: DEC, RUP, A.A, A.D -->
+                <!-- Riga: DEC, RUP, PdC, A.A, A.D -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
@@ -238,13 +263,20 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="4">
+                        <TextBlock Text="PdC:" Style="{StaticResource LabelStyle}"/>
+                        <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=OneWay}"
+                                 Style="{StaticResource InputStyle}"
+                                 IsReadOnly="True"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
                         <TextBlock Text="A.A:" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.AA, Mode=OneWay}"
                                  Style="{StaticResource InputStyle}"
                                  IsReadOnly="True"/>
                     </StackPanel>
 
-                    <StackPanel Grid.Column="6">
+                    <StackPanel Grid.Column="8">
                         <TextBlock Text="A.D:" Style="{StaticResource LabelStyle}"/>
                         <TextBox Text="{Binding MarsauSelezionato.Ad, Mode=OneWay}"
                                  Style="{StaticResource InputStyle}"
@@ -498,28 +530,13 @@
                 <!-- ══════════ ALTRO ══════════ -->
                 <TextBlock Text="▸ ALTRO" Style="{StaticResource SectionHeaderStyle}"/>
 
-                <!-- Riga: PdC, PdG -->
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="PdC (Piano di Classificazione):" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.PdC, Mode=OneWay}"
-                                 Style="{StaticResource InputStyle}"
-                                 IsReadOnly="True"/>
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource LabelStyle}"/>
-                        <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=OneWay}"
-                                 Style="{StaticResource InputStyle}"
-                                 IsReadOnly="True"/>
-                    </StackPanel>
-                </Grid>
+                <!-- Riga: PdG -->
+                <StackPanel Margin="0,0,0,10">
+                    <TextBlock Text="PdG (Punto di Contratto):" Style="{StaticResource LabelStyle}"/>
+                    <TextBox Text="{Binding MarsauSelezionato.PdG, Mode=OneWay}"
+                             Style="{StaticResource InputStyle}"
+                             IsReadOnly="True"/>
+                </StackPanel>
 
                 <!-- Cartella + Sfoglia -->
                 <StackPanel Margin="0,0,0,10">
@@ -535,7 +552,7 @@
                                  Style="{StaticResource InputStyle}"
                                  IsReadOnly="True"/>
 
-                    
+
                     </Grid>
                 </StackPanel>
 

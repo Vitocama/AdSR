@@ -9,14 +9,7 @@
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
-
-        
       
-
-       
-       
-
-        
     </Window.Resources>
 
     <StackPanel>

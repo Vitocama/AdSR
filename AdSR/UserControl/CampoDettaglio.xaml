@@ -1,0 +1,28 @@
+﻿<UserControl x:Class="AdSR.Controls.CampoDettaglio"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             Margin="5,0,5,10">
+
+    <StackPanel>
+        <TextBlock Text="{Binding Etichetta, ElementName=Root}"
+                   Style="{StaticResource LabelStyle}"/>
+
+        <TextBox Text="{Binding Valore, ElementName=Root, Mode=OneWay}"
+                 Height="{Binding AltezzaCampo, ElementName=Root}"
+                 IsReadOnly="True">
+            <TextBox.Style>
+                <Style TargetType="TextBox" BasedOn="{StaticResource InputStyle}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Multilinea, ElementName=Root}" Value="True">
+                            <Setter Property="TextWrapping" Value="Wrap"/>
+                            <Setter Property="AcceptsReturn" Value="True"/>
+                            <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                            <Setter Property="VerticalContentAlignment" Value="Top"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBox.Style>
+        </TextBox>
+    </StackPanel>
+</UserControl>

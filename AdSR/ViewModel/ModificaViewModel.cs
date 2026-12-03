@@ -4,13 +4,22 @@ using AdSR.ServiceRepository;
 using Microsoft.Win32;
 using System;
 using System.ComponentModel;
+using System.IO;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 
 namespace AdSR.ModificaControl
 {
+    /// <summary>
+    /// ViewModel della finestra di modifica di un Marsau.
+    /// La view lavora su una COPIA del record: l'originale viene aggiornato solo su Salva,
+    /// quindi Annulla (o la chiusura della finestra) non lascia modifiche a metà.
+    /// </summary>
     public class ModificaViewModel : INotifyPropertyChanged
     {
+        #region Campi
+
         private readonly IProtocolliRepository _protocolliRepository;
         private Window _window;
 
@@ -20,61 +29,56 @@ namespace AdSR.ModificaControl
         // Copia di lavoro su cui agiscono i binding della view
         private Protocolli _marsauSelezionato;
 
-        private RelayCommand _sfogliaCartellaCommand;
-        public ICommand SfogliaCartellaCommand
+        #endregion
+
+        #region Costruttore e inizializzazione
+
+        public ModificaViewModel(IProtocolliRepository protocolliRepository)
         {
-            get
-            {
-                if (_sfogliaCartellaCommand == null)
-                    _sfogliaCartellaCommand = new RelayCommand(SfogliaCartella, CanSfogliaCartella);
-                return _sfogliaCartellaCommand;
-            }
+            _protocolliRepository = protocolliRepository
+                ?? throw new ArgumentNullException(nameof(protocolliRepository));
+
+            SalvaCommand = new RelayCommand(Salva);
+            AnnullaCommand = new RelayCommand(Annulla);
+            SfogliaCartellaCommand = new RelayCommand(SfogliaCartella, CanSfogliaCartella);
         }
 
-        private bool CanSfogliaCartella()
+        /// <summary>Finestra da chiudere dopo Salva/Annulla.</summary>
+        public void SetWindow(Window window)
         {
-            return MarsauSelezionato != null;
+            _window = window;
         }
 
-        private void SfogliaCartella()
+        /// <summary>Imposta il record da modificare: la view riceve una copia.</summary>
+        public void SetMarsau(Protocolli marsau)
         {
-            var dialog = new OpenFileDialog
-            {
-                Title = "Seleziona la cartella",
-                CheckFileExists = false,
-                CheckPathExists = true,
-                FileName = "Seleziona cartella",
-                Filter = "Cartelle|*.none",
-                ValidateNames = false
-            };
+            if (marsau == null)
+                return;
 
-            if (dialog.ShowDialog() == true)
-            {
-                var path = System.IO.Path.GetDirectoryName(dialog.FileName);
-                if (!string.IsNullOrEmpty(path))
-                {
-                    MarsauSelezionato.Cartella = path;
-
-                    // Notifica la UI che il path è cambiato
-                    OnPropertyChanged(nameof(MarsauSelezionato));
-                }
-            }
+            _originale = marsau;
+            MarsauSelezionato = marsau.Clona();
         }
 
+        #endregion
+
+        #region Proprietà
+
+        /// <summary>Copia di lavoro mostrata e modificata nella view.</summary>
         public Protocolli MarsauSelezionato
         {
             get => _marsauSelezionato;
             set
             {
-                if (_marsauSelezionato != value)
-                {
-                    _marsauSelezionato = value;
-                    OnPropertyChanged(nameof(MarsauSelezionato));
-                    OnPropertyChanged(nameof(Argomento));
-                }
+                if (_marsauSelezionato == value)
+                    return;
+
+                _marsauSelezionato = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Argomento));
             }
         }
 
+        /// <summary>Argomento della copia di lavoro (scorciatoia per il binding).</summary>
         public string Argomento
         {
             get => _marsauSelezionato?.Argomento;
@@ -83,47 +87,35 @@ namespace AdSR.ModificaControl
                 if (_marsauSelezionato != null && _marsauSelezionato.Argomento != value)
                 {
                     _marsauSelezionato.Argomento = value;
-                    OnPropertyChanged(nameof(Argomento));
+                    OnPropertyChanged();
                 }
             }
         }
 
+        #endregion
+
+        #region Comandi
+
         public ICommand SalvaCommand { get; }
         public ICommand AnnullaCommand { get; }
+        public ICommand SfogliaCartellaCommand { get; }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        #endregion
 
-        public ModificaViewModel(IProtocolliRepository protocolliRepository)
-        {
-            _protocolliRepository = protocolliRepository;
-
-            SalvaCommand = new RelayCommand(Salva);
-            AnnullaCommand = new RelayCommand(Annulla);
-        }
-
-        public void SetWindow(Window window)
-        {
-            _window = window;
-        }
-
-        public void SetMarsau(Protocolli marsau)
-        {
-            if (marsau == null)
-                return;
-
-            _originale = marsau;
-            MarsauSelezionato = Clona(marsau);
-        }
+        #region Salva / Annulla
 
         private void Salva()
         {
             if (MarsauSelezionato == null || _originale == null)
                 return;
 
+            // Copia di sicurezza: se il salvataggio fallisce, l'originale torna com'era
+            // (altrimenti la lista principale mostrerebbe modifiche mai salvate)
+            var backup = _originale.Clona();
+
             try
             {
-                // Applica le modifiche della copia all'originale (che conserva l'Id) e salva
-                CopiaValori(MarsauSelezionato, _originale);
+                _originale.CopiaValoriDa(MarsauSelezionato);
                 _protocolliRepository.ProtocolliUpdate(_originale);
 
                 MarinaMessageBox.Show("Modifiche salvate correttamente.", "Successo",
@@ -133,6 +125,8 @@ namespace AdSR.ModificaControl
             }
             catch (Exception ex)
             {
+                _originale.CopiaValoriDa(backup);
+
                 string messaggio = "Errore durante il salvataggio: " + ex.Message;
                 if (ex.InnerException != null)
                     messaggio += "\n\nDettaglio: " + ex.InnerException.Message;
@@ -148,81 +142,59 @@ namespace AdSR.ModificaControl
             _window?.Close();
         }
 
-        private static Protocolli Clona(Protocolli origine)
-        {
-            var copia = new Protocolli();
-            CopiaValori(origine, copia);
-            return copia;
-        }
+        #endregion
+
+        #region Cartella
+
+        private bool CanSfogliaCartella() => MarsauSelezionato != null;
 
         /// <summary>
-        /// Copia esplicita di tutti i campi modificabili (Id escluso:
-        /// resta quello dell'originale, così l'update colpisce il record giusto).
-        /// Se aggiungi un campo al modello, aggiungilo anche qui.
+        /// Scelta della cartella con OpenFileDialog "trucco" (.NET Framework non ha un
+        /// selettore cartelle WPF): l'utente entra nella cartella e preme Apri.
         /// </summary>
-        private static void CopiaValori(Protocolli da, Protocolli a)
+        private void SfogliaCartella()
         {
-            // Dati identificativi
-            a.Marsau = da.Marsau;
-            a.MarsauData = da.MarsauData;
-            a.Ditta = da.Ditta;
-            a.Rdo = da.Rdo;
-            a.Argomento = da.Argomento;
-            a.Atto = da.Atto;
-            a.Contratto = da.Contratto;
+            var dialog = new OpenFileDialog
+            {
+                Title = "Seleziona la cartella",
+                CheckFileExists = false,
+                CheckPathExists = true,
+                FileName = "Seleziona cartella",
+                Filter = "Cartelle|*.none",
+                ValidateNames = false
+            };
 
-            // Richiesta e importi
-            a.Richiesta = da.Richiesta;
-            a.Lotto = da.Lotto;
-            a.Capitolo = da.Capitolo;
-            a.Importo = da.Importo;
-            a.Giorni = da.Giorni;
-            a.Ric = da.Ric;
-            a.Dec = da.Dec;
-            a.Rup = da.Rup;
-            a.AA = da.AA;
-            a.Ad = da.Ad;
+            if (!string.IsNullOrWhiteSpace(MarsauSelezionato.Cartella) &&
+                Directory.Exists(MarsauSelezionato.Cartella))
+            {
+                dialog.InitialDirectory = MarsauSelezionato.Cartella;   // parte dalla cartella attuale
+            }
 
-            // Forniture e sistema
-            a.Forniture = da.Forniture;
-            a.Siga45 = da.Siga45;
+            if (dialog.ShowDialog() != true)
+                return;
 
-            // CRE / DDT / Josh
-            a.Cre = da.Cre;
-            a.DataCre = da.DataCre;
-            a.Josh = da.Josh;
-            a.Ddt = da.Ddt;
-            a.DataDdt = da.DataDdt;
-            a.Pervenuto = da.Pervenuto;
-            a.Ddt2 = da.Ddt2;
-            a.DataDdt2 = da.DataDdt2;
-            a.Pervenuto2 = da.Pervenuto2;
-            a.Ddt3 = da.Ddt3;
-            a.DataDdt3 = da.DataDdt3;
-            a.Pervenuto3 = da.Pervenuto3;
-            a.DataIntroduzione = da.DataIntroduzione;
-            a.Trasmesso = da.Trasmesso;
+            string path = Path.GetDirectoryName(dialog.FileName);
+            if (string.IsNullOrEmpty(path))
+                return;
 
-            // Fatturazione
-            a.Fattura = da.Fattura;
-            a.DataFattura = da.DataFattura;
-            a.ImportoFattura = da.ImportoFattura;
+            MarsauSelezionato.Cartella = path;
 
-            // BDC / Collaudo
-            a.Bdc = da.Bdc;
-            a.DataBdc = da.DataBdc;
-            a.Collaudo = da.Collaudo;
-
-            // Altro
-            a.PdC = da.PdC;
-            a.PdG = da.PdG;
-            a.Cartella = da.Cartella;
-            a.Note = da.Note;
+            // Protocolli non notifica le modifiche: si rinotifica l'oggetto intero
+            // per aggiornare il campo Cartella nella view
+            OnPropertyChanged(nameof(MarsauSelezionato));
         }
 
-        protected void OnPropertyChanged(string propertyName)
+        #endregion
+
+        #region INotifyPropertyChanged
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
+
+        #endregion
     }
 }

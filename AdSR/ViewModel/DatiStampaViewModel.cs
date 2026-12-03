@@ -1,7 +1,9 @@
 ﻿using AdSR.Common;
 using AdSR.Models;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
+using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 
@@ -10,12 +12,12 @@ namespace AdSR.StampaControl
     /// <summary>
     /// Finestra che chiede i dati all'utente prima di stampare.
     /// Collaudo:     Parziale/Completo, numero colli (data introduzione presa dal DB).
-    /// Trasmissione: indirizzo, gg, nome firmatario.
+    /// Trasmissione: indirizzo, gg, nome firmatario, consegnatario.
+    /// Il ViewModel non conosce la Window: per chiudere solleva RichiestaChiusura.
     /// </summary>
     public class DatiStampaViewModel : INotifyPropertyChanged
     {
         private readonly TipoStampa _tipo;
-        private Window _window;
 
         private string _numeroColli;
         private bool _parziale;
@@ -23,70 +25,7 @@ namespace AdSR.StampaControl
         private string _indirizzo;
         private string _giorni;
         private string _nomeFirmatario;
-
-        public bool IsCollaudo => _tipo == TipoStampa.Collaudo;
-        public bool IsTrasmissione => _tipo == TipoStampa.Trasmissione;
-
-        // ── Collaudo ──
-        public string NumeroColli
-        {
-            get => _numeroColli;
-            set { _numeroColli = value; OnPropertyChanged(nameof(NumeroColli)); }
-        }
-
-        public bool Parziale
-        {
-            get => _parziale;
-            set
-            {
-                _parziale = value;
-                OnPropertyChanged(nameof(Parziale));
-                OnPropertyChanged(nameof(Completo));
-            }
-        }
-
-        public bool Completo
-        {
-            get => !_parziale;
-            set { Parziale = !value; }
-        }
-
-        public string DataIntroduzione
-        {
-            get => _dataIntroduzione;
-            set { _dataIntroduzione = value; OnPropertyChanged(nameof(DataIntroduzione)); }
-        }
-
-        // ── Trasmissione ──
-        public string Indirizzo
-        {
-            get => _indirizzo;
-            set { _indirizzo = value; OnPropertyChanged(nameof(Indirizzo)); }
-        }
-
-        public string Giorni
-        {
-            get => _giorni;
-            set { _giorni = value; OnPropertyChanged(nameof(Giorni)); }
-        }
-
-        public string NomeFirmatario
-        {
-            get => _nomeFirmatario;
-            set { _nomeFirmatario = value; OnPropertyChanged(nameof(NomeFirmatario)); }
-        }
-
-        /// <summary>Valori confermati (null se l'utente annulla).</summary>
-        public DatiStampa Risultato { get; private set; }
-
-        public ICommand ConfermaCommand { get; }
-        public ICommand AnnullaCommand { get; }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-
-        public DatiStampaViewModel(DatiStampa iniziali) : this(iniziali, TipoStampa.Collaudo)
-        {
-        }
+        private string _consegnatario;
 
         public DatiStampaViewModel(DatiStampa iniziali, TipoStampa tipo)
         {
@@ -95,70 +34,144 @@ namespace AdSR.StampaControl
             _numeroColli = iniziali?.NumeroColli ?? "";
             _parziale = iniziali?.Parziale ?? false;
             _dataIntroduzione = string.IsNullOrWhiteSpace(iniziali?.DataIntroduzione)
-                ? DateTime.Today.ToString("dd/MM/yyyy")
-                : iniziali.DataIntroduzione;
+                                    ? DateTime.Today.ToString("dd/MM/yyyy")
+                                    : iniziali.DataIntroduzione;
             _indirizzo = iniziali?.Indirizzo ?? "";
             _giorni = iniziali?.Giorni ?? "";
             _nomeFirmatario = iniziali?.NomeFirmatario ?? "";
+            _consegnatario = iniziali?.Consegnatario ?? "";
 
             ConfermaCommand = new RelayCommand(Conferma);
             AnnullaCommand = new RelayCommand(Annulla);
         }
 
-        public void SetWindow(Window window)
+        // ── Tipo di stampa ──
+        public bool IsCollaudo => _tipo == TipoStampa.Collaudo;
+        public bool IsTrasmissione => _tipo == TipoStampa.Trasmissione;
+
+        // ── Collaudo ──
+        public string NumeroColli
         {
-            _window = window;
+            get => _numeroColli;
+            set => SetProperty(ref _numeroColli, value);
         }
+
+        public bool Parziale
+        {
+            get => _parziale;
+            set
+            {
+                if (SetProperty(ref _parziale, value))
+                    OnPropertyChanged(nameof(Completo));
+            }
+        }
+
+        /// <summary>Opposto di Parziale (per il secondo RadioButton).</summary>
+        public bool Completo
+        {
+            get => !_parziale;
+            set => Parziale = !value;
+        }
+
+        public string DataIntroduzione
+        {
+            get => _dataIntroduzione;
+            set => SetProperty(ref _dataIntroduzione, value);
+        }
+
+        // ── Trasmissione ──
+        public string Indirizzo
+        {
+            get => _indirizzo;
+            set => SetProperty(ref _indirizzo, value);
+        }
+
+        public string Giorni
+        {
+            get => _giorni;
+            set => SetProperty(ref _giorni, value);
+        }
+
+        public string NomeFirmatario
+        {
+            get => _nomeFirmatario;
+            set => SetProperty(ref _nomeFirmatario, value);
+        }
+
+        public string Consegnatario
+        {
+            get => _consegnatario;
+            set => SetProperty(ref _consegnatario, value);
+        }
+
+        // ── Risultato e comandi ──
+
+        /// <summary>Valori confermati (null se l'utente annulla).</summary>
+        public DatiStampa Risultato { get; private set; }
+
+        public ICommand ConfermaCommand { get; }
+        public ICommand AnnullaCommand { get; }
+
+        /// <summary>
+        /// La View si iscrive e imposta DialogResult (true = conferma, false = annulla).
+        /// </summary>
+        public event EventHandler<bool> RichiestaChiusura;
 
         private void Conferma()
         {
-            int colli = 0;
+            string colliTesto = NumeroColli;
 
             if (IsCollaudo)
             {
                 // Vuoto = 0 colli (la scritta "colli n." non viene stampata)
-                if (string.IsNullOrWhiteSpace(NumeroColli))
-                    NumeroColli = "0";
+                string testo = string.IsNullOrWhiteSpace(NumeroColli) ? "0" : NumeroColli.Trim();
 
-                if (!int.TryParse(NumeroColli.Trim(), out colli) || colli < 0)
+                if (!int.TryParse(testo, out int colli) || colli < 0)
                 {
                     MarinaMessageBox.Show("Inserisci un numero di colli valido (0 o più).",
                         "Dati stampa", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
+                colliTesto = colli.ToString();
             }
 
             Risultato = new DatiStampa
             {
-                NumeroColli = IsCollaudo ? colli.ToString() : NumeroColli,
+                NumeroColli = colliTesto?.Trim(),
                 Parziale = Parziale,
                 Completo = Completo,
                 DataIntroduzione = DataIntroduzione?.Trim(),
                 Indirizzo = Indirizzo?.Trim(),
                 Giorni = Giorni?.Trim(),
-                NomeFirmatario = NomeFirmatario?.Trim()
+                NomeFirmatario = NomeFirmatario?.Trim(),
+                Consegnatario = Consegnatario?.Trim()
             };
 
-            if (_window != null)
-            {
-                _window.DialogResult = true;
-                _window.Close();
-            }
+            RichiestaChiusura?.Invoke(this, true);
         }
 
         private void Annulla()
         {
             Risultato = null;
-            if (_window != null)
-            {
-                _window.DialogResult = false;
-                _window.Close();
-            }
+            RichiestaChiusura?.Invoke(this, false);
         }
 
-        protected void OnPropertyChanged(string propertyName)
+        // ── INotifyPropertyChanged ──
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected bool SetProperty<T>(ref T campo, T valore, [CallerMemberName] string nomeProprieta = null)
         {
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            if (EqualityComparer<T>.Default.Equals(campo, valore))
+                return false;
+
+            campo = valore;
+            OnPropertyChanged(nomeProprieta);
+            return true;
+        }
+
+        protected void OnPropertyChanged([CallerMemberName] string nomeProprieta = null)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nomeProprieta));
         }
     }
 }

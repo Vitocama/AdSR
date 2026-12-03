@@ -74,6 +74,9 @@
       <SubType>Designer</SubType>
     </ApplicationDefinition>
     <Compile Include="BoolToVisibilityConverter.cs" />
+    <Compile Include="UserControl\CampoDettaglio.xaml.cs">
+      <DependentUpon>CampoDettaglio.xaml</DependentUpon>
+    </Compile>
     <Compile Include="View\MarinaMessageBox.xaml.cs">
       <DependentUpon>MarinaMessageBox.xaml</DependentUpon>
     </Compile>
@@ -120,6 +123,10 @@
     <Page Include="ResourcesDictionary\Resources\ScrollBarDictionary.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
+    </Page>
+    <Page Include="UserControl\CampoDettaglio.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
     </Page>
     <Page Include="View\MarinaMessageBox.xaml">
       <SubType>Designer</SubType>
@@ -312,13 +319,7 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="DatiMarsauControl\" />
-    <Folder Include="MarsauControl\" />
-    <Folder Include="MenuControl\" />
-    <Folder Include="ModificaControl\" />
-    <Folder Include="OpenPDFControl\" />
-  </ItemGroup>
+  <ItemGroup />
   <ItemGroup>
     <Resource Include="IMG\logoPantano.png" />
   </ItemGroup>

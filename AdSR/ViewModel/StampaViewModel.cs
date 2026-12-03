@@ -80,7 +80,7 @@ namespace AdSR.StampaControl
             // 1. L'utente inserisce i dati richiesti dal foglio
             var view = new DatiStampaView();
             var vm = new DatiStampaViewModel(_datiStampa, _tipo);
-            vm.SetWindow(view);
+       
             view.DataContext = vm;
             view.Owner = _window;
 
